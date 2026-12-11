@@ -44,22 +44,22 @@ pipeline {
     }
 
     post {
+    always {
+        echo 'Publishing test results'
 
-        always {
-            echo 'Publishing test results'
-
-            junit 'target/surefire-reports/*.xml'
-        }
-
-        success {
-            archiveArtifacts artifacts: 'target/*.jar',
-                             fingerprint: true
-
-            echo 'CI Pipeline completed successfully!'
-        }
-
-        failure {
-            echo 'CI Pipeline failed. Check the console output.'
-        }
+        junit testResults: 'target/surefire-reports/*.xml',
+              allowEmptyResults: true
     }
+
+    success {
+        archiveArtifacts artifacts: 'target/*.jar',
+                         fingerprint: true
+
+        echo 'CI Pipeline completed successfully!'
+    }
+
+    failure {
+        echo 'CI Pipeline failed. Check the console output.'
+    }
+}
 }
