@@ -15,7 +15,7 @@ pipeline {
                 echo 'Downloading source code from GitHub'
                 echo 'TEST: UPDATED JENKINSFILE FROM GITHUB1'
                 checkout scm
-                echo 'TEST: UPDATED JENKINSFILE FROM GITHUB2'
+                echo 'Source code downloaded successfully!'
             }
         }
 
