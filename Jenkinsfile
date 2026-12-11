@@ -13,12 +13,15 @@ pipeline {
         stage('Checkout') {
             steps {
                 echo 'Downloading source code from GitHub'
+                echo 'TEST: UPDATED JENKINSFILE FROM GITHUB1'
                 checkout scm
+                echo 'TEST: UPDATED JENKINSFILE FROM GITHUB2'
             }
         }
 
         stage('Verify Environment') {
     steps {
+        echo 'TEST: UPDATED JENKINSFILE FROM GITHUB3'
         echo 'Checking Jenkins execution environment'
 
         sh '''
