@@ -18,13 +18,30 @@ pipeline {
         }
 
         stage('Verify Environment') {
-            steps {
-                echo 'Checking Java and Maven versions'
+    steps {
+        echo 'Checking Jenkins execution environment'
 
-                sh 'java -version'
-                sh 'mvn -version'
-            }
-        }
+        sh '''
+            echo "Current user:"
+            whoami
+
+            echo "Current PATH:"
+            echo "$PATH"
+
+            echo "Java location:"
+            command -v java
+
+            echo "Maven location:"
+            command -v mvn
+
+            echo "Java version:"
+            java -version
+
+            echo "Maven version:"
+            mvn -version
+        '''
+    }
+}
 
         stage('Build and Test') {
             steps {
