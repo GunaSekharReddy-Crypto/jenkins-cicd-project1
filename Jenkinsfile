@@ -13,19 +13,38 @@ pipeline {
         stage('Checkout') {
             steps {
                 echo 'Downloading source code from GitHub'
+                echo 'TEST: UPDATED JENKINSFILE FROM GITHUB1'
                 checkout scm
                 echo 'Source code downloaded successfully!'
             }
         }
 
         stage('Verify Environment') {
-            steps {
-                echo 'Checking Java and Maven versions'
+    steps {
+        echo 'TEST: UPDATED JENKINSFILE FROM GITHUB3'
+        echo 'Checking Jenkins execution environment'
 
-                sh 'java -version'
-                sh 'mvn -version'
-            }
-        }
+        sh '''
+            echo "Current user:"
+            whoami
+
+            echo "Current PATH:"
+            echo "$PATH"
+
+            echo "Java location:"
+            command -v java
+
+            echo "Maven location:"
+            command -v mvn
+
+            echo "Java version:"
+            java -version
+
+            echo "Maven version:"
+            mvn -version
+        '''
+    }
+}
 
         stage('Build and Test') {
             steps {
