@@ -1,0 +1,95 @@
+
+pipeline {
+
+    agent any
+
+    options {
+        skipDefaultCheckout(true)
+        timestamps()
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo 'Downloading source code from GitHub'
+                checkout scm
+                echo 'Source code checkout completed'
+            }
+        }
+
+        stage('Verify Environment') {
+            steps {
+                echo 'Checking Java, Maven and Docker'
+
+                sh 'java -version'
+                sh 'mvn -version'
+                sh 'docker version'
+            }
+        }
+
+        stage('Build and Test') {
+            steps {
+                echo 'Building Java application and running unit tests'
+
+                sh 'mvn -B clean verify'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                echo 'Building Docker image'
+
+                sh 'docker build -t jenkins-cicd-project:${BUILD_NUMBER} .'
+
+                echo 'Docker image created successfully'
+            }
+        }
+
+        stage('Run Docker Container') {
+            steps {
+                script {
+                    echo 'Starting Docker container'
+
+                    def appOutput = sh(
+                        script: "docker run --rm jenkins-cicd-project:${env.BUILD_NUMBER}",
+                        returnStdout: true
+                    ).trim()
+
+                    echo "Application Output:\n${appOutput}"
+
+                    if (!appOutput.contains('Welcome to Jenkins CI/CD Project!')) {
+                        error('Application output verification failed')
+                    }
+
+                    if (!appOutput.contains('Java application built successfully.')) {
+                        error('Application completion message not found')
+                    }
+
+                    echo 'Docker container execution verified successfully'
+                }
+            }
+        }
+    }
+
+    post {
+
+        always {
+            echo 'Publishing test results'
+
+            junit testResults: 'target/surefire-reports/*.xml',
+                  allowEmptyResults: true
+        }
+
+        success {
+            archiveArtifacts artifacts: 'target/*.jar',
+                             fingerprint: true
+
+            echo 'CI/CD Pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'CI/CD Pipeline failed. Check the console output.'
+        }
+    }
+}
