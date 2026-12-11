@@ -14,6 +14,7 @@ pipeline {
             steps {
                 echo 'Downloading source code from GitHub'
                 checkout scm
+                echo 'Source code downloaded successfully!'
             }
         }
 
