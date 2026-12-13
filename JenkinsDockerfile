@@ -18,6 +18,28 @@ pipeline {
             }
         }
 
+
+        stage('Verify AWS Authentication') {
+            steps {
+                echo 'Verifying AWS identity from Jenkins'
+        
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'aws-ecr-credentials',
+                        usernameVariable: 'AWS_ACCESS_KEY_ID',
+                        passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                    )
+                ]) {
+                    withEnv(['AWS_DEFAULT_REGION=us-east-1']) {
+                        sh '''
+                            aws sts get-caller-identity
+                        '''
+                    }
+                }
+            }
+        }
+
+
         stage('Verify Environment') {
             steps {
                 echo 'Checking Java, Maven and Docker'
